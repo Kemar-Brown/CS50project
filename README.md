@@ -810,6 +810,15 @@ def test_monthly_summary_esc(tracking, monkeypatch, capsys):
     assert "Total spent" not in capsys.readouterr().out
 ```
 
-## monthly_summary pytest
+## most_spent_category pytest
 
-For this set of pytests I checked that the monthly summary gave the correct total and printout for a specified month; that an alert was shown for a mont
+For this set of pytests I checked for the category that spent the most by asserting the code prints the correct message from `capsys`. I also checked for the case when there were no transactions in the csv file as yet. 
+
+For this set of pytests I checked that the monthly summary gave the correct total and printout for a specified month; that an alert was shown for a month with spending over the $100,000 limit; that an incorrect month input printed the error message and asked again until a valid month was entered; and that typing "esc" exited the function.
+
+| Test | Inputs | What it checks |
+|---|---|---|
+| `test_monthly_summary` | 2026-08 | "Total spent in August 2026: $76900.00" printed, and no alert because the total is under $100,000 |
+| `test_monthly_summary_alert` | 2026-09 | "Alert: You spent over $100,000 in September 2026!" and "Total spent in September 2026: $151500.00" printed |
+| `test_monthly_summary_bad_month` | 07-2026, 2026-13, 2026-07 | "Invalid month format" printed twice (wrong format, then a month that does not exist), then "Total spent in July 2026: $70000.00" printed |
+| `test_monthly_summary_esc` | esc | The function exits without printing a total |
