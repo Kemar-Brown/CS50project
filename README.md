@@ -832,13 +832,32 @@ def test_most_spent_category_no_transactions(capsys):
     assert "No transactions available." in capsys.readouterr().out
 ```
 
-## Validate_date pytest
+## `validate_date` pytest
 
-For this set of tests, I tested whether the function would accept a date with the right format; raise a `ValueError` if the format was wrong; raise a ValueError if the format was right but the date was not a calendar date.
+For this set of tests, I tested whether the function would accept a date in the right format; raise a `ValueError` if the format was wrong; and raise a `ValueError` if the format was right but the date did not exist on the calendar. To test for errors, I used `pytest.raises` together with `match` to check that the `ValueError` raised in each case contained the right error message.
 
 | Test | Inputs | What it checks |
 |---|---|---|
-| `test_monthly_summary` | 2026-08 | "Total spent in August 2026: $76900.00" printed, and no alert because the total is under $100,000 |
-| `test_monthly_summary_alert` | 2026-09 | "Alert: You spent over $100,000 in September 2026!" and "Total spent in September 2026: $151500.00" printed |
-| `test_monthly_summary_bad_month` | 07-2026, 2026-13, 2026-07 | "Invalid month format" printed twice (wrong format, then a month that does not exist), then "Total spent in July 2026: $70000.00" printed |
-| `test_monthly_summary_esc` | esc | The function exits without printing a total |
+| `test_validate_date_valid` | "2026-09-15", "2026-12-25" | The function returns the same date string |
+| `test_validate_date_wrong_format` | "15-09-2026", "2026/09/15", "2026-9-15", "Dear Jesus I love you", "" | The function raises a `ValueError` whose message contains "YYYY-MM-DD" |
+| `test_validate_date_not_a_real_date` | "2026-02-30", "2026-13-01", "2026-04-31" | The function raises a `ValueError` whose message contains "not a valid calendar date" |
+
+```python
+
+```
+
+## `average_daily_spend` pytest
+For this set of tests we checked whether the function would give the correct output when all transactions are chosen; when a range of transactions is chosen; one day is chosen; or when no transaction is chosen. 
+
+## `average_daily_spend` pytest
+
+For this set of tests I checked whether the function gives the correct average when all transactions are included; when a date range is chosen; when transactions in a single day are chosen; when the chosen range contains no transactions; and that typing "esc" exits the function.
+
+| Test | Inputs | What it checks |
+|---|---|---|
+| `test_average_daily_spend_all` | "", "" (no start or end date) | "across all recorded transaction periods: $21290.32" is printed ($660,000 over 31 spending days) |
+| `test_average_daily_spend_range` | 2026-09-01, 2026-09-30 | "between September 01, 2026 and September 30, 2026: $21642.86" is printed ($151,500 over 7 spending days) |
+| `test_average_daily_spend_same_day_added_together` | 2026-10-14, 2026-10-14 | "$55000.00" is printed. There are only two transactions on that day (30,000 + 25,000) which are added into one daily total |
+| `test_average_daily_spend_no_transactions_in_range` | 2026-01-01, 2026-01-31 | "No transactions in this period." is printed |
+| `test_average_daily_spend_esc` | esc | The function exits without printing an average |
+
