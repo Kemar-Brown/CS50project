@@ -810,11 +810,31 @@ def test_monthly_summary_esc(tracking, monkeypatch, capsys):
     assert "Total spent" not in capsys.readouterr().out
 ```
 
-## most_spent_category pytest
+## `most_spent_category` pytest
 
-For this set of pytests I checked for the category that spent the most by asserting the code prints the correct message from `capsys`. I also checked for the case when there were no transactions in the csv file as yet. 
+For this set of pytests I checked that the function finds the category with the most spending, by using `capsys` to assert that the correct message is printed. In the sample data, food has the highest total ($218,400). I also checked the case where there are no transactions.
 
-For this set of pytests I checked that the monthly summary gave the correct total and printout for a specified month; that an alert was shown for a month with spending over the $100,000 limit; that an incorrect month input printed the error message and asked again until a valid month was entered; and that typing "esc" exited the function.
+| Test | What it checks |
+|---|---|
+| `test_most_spent_category` | "Most spent on: food ($218400.00)" is printed |
+| `test_most_spent_category_no_transactions` | "No transactions available." is printed when an empty list of transactions is passed in |
+
+
+```python
+def test_most_spent_category(tracking, capsys):
+    # food: 800 x 3 + 60000 x 3 + 36000 = 218,400
+    most_spent_category(tracking.transactions)
+    assert "Most spent on: food ($218400.00)" in capsys.readouterr().out
+
+
+def test_most_spent_category_no_transactions(capsys):
+    most_spent_category([])
+    assert "No transactions available." in capsys.readouterr().out
+```
+
+## Validate_date pytest
+
+For this set of tests, I tested whether the function would accept a date with the right format; raise a `ValueError` if the format was wrong; raise a ValueError if the format was right but the date was not a calendar date.
 
 | Test | Inputs | What it checks |
 |---|---|---|
