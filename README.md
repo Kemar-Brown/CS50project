@@ -15,7 +15,7 @@ My wife travelled abroad and I was left with the task of running the house and e
 
 ### Importing libraries
 
-Before writing any code, I imported the libraries my program needs:
+My program uses the following libraries:
 
 ```python
 import csv
